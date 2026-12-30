@@ -961,6 +961,11 @@ html[dir="ltr"] .modal-close { left: auto; right: 18px; }
 }
 
 @media (max-width: 720px) {
+  .nav {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
   .nav-links {
     position: fixed;
     inset: 0;
