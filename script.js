@@ -411,8 +411,14 @@ else portraitImage.addEventListener("load", showPortrait);
 
 try {
   const savedPortrait = localStorage.getItem("portfolio-portrait");
-  if (savedPortrait) portraitImage.src = savedPortrait;
-} catch {}
+  if (savedPortrait) {
+    portraitImage.src = savedPortrait;
+  } else {
+    portraitImage.src = "./images/WhatsApp%20Image%202026-12-30%20at%2012.44.35%20AM.jpeg";
+  }
+} catch {
+  portraitImage.src = "./images/WhatsApp%20Image%202026-12-30%20at%2012.44.35%20AM.jpeg";
+}
 
 // Copy email
 const copyEmailBtn = document.querySelector("#copyEmailBtn");
@@ -496,18 +502,41 @@ function setGalleryImage(slotIndex, src) {
 }
 
 function loadGallery() {
+  const galleryCandidates = [
+    "./images/WhatsApp%20Image%202026-12-30%20at%2012.44.35%20AM.jpeg",
+    "./images/WhatsApp%20Image%202026-12-30%20at%2012.44.35%20AM%20(1).jpeg",
+    "./images/WhatsApp%20Image%202026-12-30%20at%2012.44.35%20AM%20(2).jpeg",
+    "./images/WhatsApp%20Image%202026-12-30%20at%2012.44.36%20AM.jpeg",
+    "./images/WhatsApp%20Image%202026-12-30%20at%2012.44.36%20AM%20(1).jpeg",
+    "./images/WhatsApp%20Image%202026-12-30%20at%2012.44.36%20AM%20(2).jpeg"
+  ];
+
   try {
     const saved = JSON.parse(localStorage.getItem("portfolio-gallery") || "[]");
     if (Array.isArray(saved) && saved.length) {
-      saved.slice(0, galleryItems.length).forEach((src, i) => setGalleryImage(i, src));
-      return;
+      saved.slice(0, galleryItems.length).forEach((src, i) => {
+        setGalleryImage(i, src);
+        const img = galleryItems[i].querySelector("img");
+        img.onerror = () => {
+          const fallback = galleryCandidates[i];
+          if (fallback) img.src = fallback;
+          else galleryItems[i].classList.remove("has-image");
+        };
+      });
     }
   } catch {}
+
   galleryItems.forEach((_, i) => {
-    const probe = new Image();
-    const candidate = `./images/insta-${i + 1}.jpg`;
-    probe.onload = () => setGalleryImage(i, candidate);
-    probe.src = candidate;
+    const candidate = galleryCandidates[i];
+    if (!candidate) return;
+
+    const item = galleryItems[i];
+    const img = item.querySelector("img");
+    if (!item.classList.contains("has-image")) {
+      img.onerror = () => item.classList.remove("has-image");
+      img.src = candidate;
+      item.classList.add("has-image");
+    }
   });
 }
 loadGallery();
